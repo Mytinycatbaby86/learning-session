@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning session</title>
+<meta name="claude:search" content="A step-by-step study session runner that walks through a 14-step learning flowchart: plan a topic, prime, learn with a 15-minute drift timer, wrap up, and test later. It keeps a confusion log, a distraction sheet, test due dates and a weekly review, saved in the browser. Similar to a guided study planner or focus timer with checklists.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1d1b);--ink:light-dark(#12201e,#e8f1ef);--mute:light-dark(#566663,#9fb3af);
+--main:light-dark(#0f5c55,#2fa597);--mainink:#fff;--pale:light-dark(#e6f2f0,#13302c);--line:light-dark(#d3e3e0,#24443f);
+--acc:light-dark(#e8542f,#ff7a57);--card:light-dark(#ffffff,#102623);--warn:light-dark(#fdeee9,#3a1f17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(26px,4vw,36px);font-weight:600}
+h2{font-size:clamp(22px,3vw,30px);font-weight:600}
+h3{font-size:18px;font-weight:600}
+p{margin:.3em 0 .8em}
+a{color:var(--main)}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+input,textarea,select{color:var(--ink)}
+.row>input[type=text]{flex:1 1 150px;width:auto}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--pale);color:var(--ink);font-weight:500}
+button.pri{background:var(--main);color:var(--mainink)}
+button.acc{background:var(--acc);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.small{min-height:36px;padding:6px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:80px;resize:vertical}
+label.f{display:block;font-weight:500;margin:12px 0 4px}
+.hint{color:var(--mute);font-size:14px}
+header{background:var(--main);color:var(--mainink)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0 0}
+.top h1{margin:0;font-size:22px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:10px}
+nav button{background:transparent;color:var(--mainink);border-radius:10px 10px 0 0;opacity:.85;flex:none}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:24px 0 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk:last-child{border-bottom:0}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--main)}
+.chk.done span{color:var(--mute);text-decoration:line-through}
+.rail{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.rail i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;background:var(--pale);color:var(--mute);border:2px solid transparent}
+.rail i.on{background:var(--main);color:var(--mainink)}
+.rail i.cur{border-color:var(--acc);color:var(--ink)}
+.rail i.on.cur{color:var(--mainink)}
+.stage{font-size:14px;color:var(--mute);margin-bottom:4px}
+.stepnum{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:18px;margin-right:12px;flex:none}
+.stephead{display:flex;align-items:center;margin-bottom:8px}
+.why{background:var(--pale);border-radius:12px;padding:12px 14px;margin:8px 0 14px}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:12px}
+.timer{background:var(--main);color:var(--mainink);border-radius:16px;padding:18px;text-align:center;margin-bottom:16px}
+.timer .t{font-size:52px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 12px}
+.timer button{background:rgba(255,255,255,.18);color:#fff}
+.timer.ring{background:var(--acc)}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.bar b{display:block;height:100%;background:#fff;transition:width 1s linear}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{padding:10px 0;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border-bottom:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--pale);font-size:13px;font-weight:500}
+.pill.late{background:var(--acc);color:#fff}
+.pill.soon{background:var(--warn);color:var(--acc)}
+.big{font-size:40px;font-weight:600;line-height:1;color:var(--main)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.stats div{background:var(--pale);border-radius:14px;padding:14px}
+.rate{display:flex;gap:8px;flex-wrap:wrap}
+.rate button{width:52px}
+.rate button[aria-pressed=true]{background:var(--main);color:#fff}
+.hero{background:var(--pale);border-radius:20px;padding:24px;margin-bottom:16px}
+.prompt{font-size:22px;font-weight:500;line-height:1.3;margin:10px 0}
+dialog{border:0;border-radius:20px;padding:24px;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(5,20,18,.55)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.empty{color:var(--mute);font-style:italic}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>Learning session</h1><span class="hint" style="color:inherit;opacity:.8">14 steps, one at a time</span></div>
+  <nav id="nav">
+    <button data-v="session">Session</button>
+    <button data-v="topics">Topics</button>
+    <button data-v="tests">Tests</button>
+    <button data-v="confusion">Confusion log</button>
+    <button data-v="review">Weekly review</button>
+    <button data-v="history">History</button>
+  </nav>
+</div></header>
+<main><div class="wrap" id="app">Loading…</div></main>
+
+<dialog id="drift">
+  <h2>Drift check</h2>
+  <p class="hint">15 minutes are up. Answer in your head, then reset.</p>
+  <p class="prompt">Isolated or integrated right now?</p>
+  <p class="prompt" id="driftQ"></p>
+  <label class="f" for="driftDis">Got distracted? Log it on the sheet</label>
+  <input type="text" id="driftDis" placeholder="What pulled you away">
+  <div class="nav2"><button class="ghost" id="driftStop">Stop timer</button><button class="pri" id="driftReset">Logged, reset 15 min</button></div>
+</dialog>
+<dialog id="modal"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='learning-session-app-v1';
+const DRIFT_MIN=15;
+const DRIFT_QS=['Why does this matter?','How would I explain this more simply?','How does this connect to something I already know?','How important is this compared to the other ideas, for my goal?'];
+const INTEG=['How is this similar to or different from something else?','How important is this compared to the other ideas, for my goal?','Where does it fit in the big picture?','What\'s an analogy for it?'];
+const STAGES=[{n:'Plan the topic',r:[1,4],when:'once per topic'},{n:'Learning session',r:[5,10],when:'every session'},{n:'Test session',r:[11,14],when:'1 week to 1 month later'}];
+const STEPS={
+1:{t:'Measure',d:'Judge this topic by depth and retention, not speed.',why:'Fast-upfront methods make fragile memories and cost you relearning time. Speed comes later, once the deeper method is fluent.',checks:['I\'ll judge success by what I can do and remember, not how fast I covered it']},
+2:{t:'Purpose and plan',d:'Know why, the objectives, and how you\'ll use it.',why:'Your brain learns faster when it knows why and how the knowledge will be used. Formal course: read the objectives, structure and past exams. Self-directed: write your own.'},
+3:{t:'Schedule',d:'Block sessions in the calendar, long or short.',why:'Block length changes which strategies fit, so decide it up front.',checks:['Learning sessions are blocked in my calendar','I know if they\'re long or short blocks']},
+4:{t:'Plan priming',d:'A priming slot before each session.',why:'A small block (minutes before, or up to a week ahead) to get the gist. Plan it now while building the schedule.',checks:['A 5 to 10 minute priming slot sits before each session']},
+5:{t:'Prime for the gist',d:'5 to 10 min per hour of learning, big ideas only.',why:'Priming builds landmarks so details have somewhere to land. Pre-studying details is not priming: longer than 10 minutes means you slipped into details.',checks:['Skimmed headings, diagrams, summary and objectives','Jotted the 3 to 5 big ideas and a guess at how they connect','Stopped at 10 minutes']},
+6:{t:'Environment',d:'Distractions removed, distraction sheet out.',why:'Fix the environment before you start. The distraction sheet should ideally stay blank; every entry is data for the weekly review.',checks:['Phone and extra tabs out of reach','Distraction sheet ready (it\'s in the side panel)','Drift timer started (15 minutes)']},
+7:{t:'Priority: connect',d:'Connect ideas and judge importance. Don\'t memorize.',why:'Trying to remember is a bad way to remember. Comparing and judging importance forces a knowledge network that sticks.'},
+8:{t:'Relational notes',d:'Mind map, arrows, groups. Not linear.',why:'Linear notes only for deliberate reference material. Relational notes become the faster reference anyway.',checks:['Drawing a mind map or arrows as I go']},
+9:{t:'Your order',d:'Follow what makes sense to you, not the default order.',why:'If something won\'t click, it usually means missing context. Jump to what does make sense, then come back.',checks:['When stuck, I jumped ahead to what makes sense and came back']},
+10:{t:'Confusion compass',d:'Turn confusion into specific questions and chase them.',why:'Confusion is a sign of deep thinking. Don\'t oversimplify it or skip it. No confusion at all on complex material usually means you\'re only reading for meaning.'},
+11:{t:'Challenge',d:'Match the real style, level and cue.',why:'Top priority in testing. Style: write, solve, present, discuss. Level: application and decisions, not definitions. Cue: prompted questions or free recall.'},
+12:{t:'Feedback timing',d:'Attempt fully first, then check.',why:'Recognizing an answer is not recalling it. Produce your own answer even if you think it\'s wrong. No hints mid-attempt unless real life gives hints.',checks:['I produced a full answer before looking at anything','Then I checked it and noted the gaps']},
+13:{t:'Timing',d:'Test at about 20 to 30% forgotten.',why:'Too early means nothing has faded; too late means relearning. Usually 1 week to 1 month after learning, depending on complexity.'},
+14:{t:'Conditions',d:'Match time pressure and stress.',why:'Match intensity, nerves and time limits if the real thing has them. Don\'t bother matching the room or time of day.',checks:['Set a time limit like the real thing (timer in the side panel)','Did it in one go, no pausing']}
+};
+const PROCRAST=[
+['"Ugh, this is hard or boring"','Aversive task','Zeigarnik start: open the material, do a tiny first piece, and give yourself real permission to stop after 2 minutes.'],
+['"It has to be good or it\'s pointless"','Perfectionism','Make an openly bad draft. Label it a draft. Get feedback in small rounds.'],
+['"I don\'t know how or where to begin"','Decisional','Time-box the choice to 2 to 10 minutes, then commit. Decide big things when fresh.'],
+['"I\'ll do it when the deadline is closer"','Pressure-dependent','Reverse plan to see the real scope. If unsure whether it\'s strategic delay, assume it isn\'t.'],
+['Anxious about the responsibility itself','Generalized anxiety','Do the 2-minute start, and bring this to a clinician (CBT or ACT).'],
+['Can\'t initiate even when you want to','Attention / executive function','Zeigarnik, tiny steps, set routines. Start with step 1 of the bad-week minimum.']
+];
+const DIMS=[
+['Mindset','"What if" paralysis, gathering more info instead of trying, fear of doing it wrong','Limit information: once you know enough to make your first mistake, stop reading and try it'],
+['Self-management','Always busy but behind, schedule reshuffled, procrastination, high distractibility','Write the exact behavior chain, pick one intervention, commit hard'],
+['Deep processing','Concepts take ages to click, forget fast, constant relearning','Ask often: "Is my learning isolated or integrated right now?"'],
+['Self-regulation','Same methods by habit, results feel random','Run the cue, monitor, adjust loop in the weekly review'],
+['Retrieval','One-and-done learning, or hours of flashcards but weak on hard questions','Practice how you play: test at the level you\'ll actually use it']
+];
+const REVIEW=[
+['Cue','Look at your session ratings. Mostly isolated or integrated?'],
+['Monitor','What patterns show up on your distraction sheet and confusion log?'],
+['Adjust','Pick ONE small change that moves a method one step closer to integrated.'],
+['Effort check','Did anything feel harder this week? Keep it if results held up; harder is usually better.'],
+['Self-management','Any red flags (schedule slipping, busy but behind)? Write the behavior chain and one fix.'],
+['Tests due','What material hits its test date this week?'],
+['Mindset','Did you over-research anything instead of trying it?']
+];
+
+/* ---------- state ---------- */
+const blank=()=>({topics:[],sessions:[],confusions:[],distractions:[],tests:[],reviews:{},habits:{h1:'',h2:'',dim:''},active:null,drift:null});
+let S;
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
+let canSave=true;
+const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;toast('This browser won\'t save. Use Backup on the History tab.')}};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const addDays=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const daysBetween=(a,b)=>{const p=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+const nice=iso=>{if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const topic=id=>S.topics.find(t=>t.id===id);
+const tname=id=>topic(id)?.name||'No topic';
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+const app=document.getElementById('app');
+let view=(location.hash||'#session').slice(1);
+if(!['session','topics','tests','confusion','review','history'].includes(view))view='session';
+
+/* ---------- audio ---------- */
+let actx=null;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function chime(){if(!actx)return;try{[0,.35,.7].forEach((o,i)=>{const g=actx.createGain(),osc=actx.createOscillator();osc.frequency.value=[660,880,990][i];g.gain.setValueAtTime(.0001,actx.currentTime+o);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+o+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+o+.5);osc.connect(g).connect(actx.destination);osc.start(actx.currentTime+o);osc.stop(actx.currentTime+o+.55)})}catch(e){}}
+function notify(title,body){try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}}
+
+/* ---------- timers (drift + countdown) ---------- */
+// S.drift = {end, paused, left}  ; T = side countdown for priming/test {end,label,paused,left}
+let T=null;
+function driftStart(){unlockAudio();S.drift={end:Date.now()+DRIFT_MIN*6e4,paused:false};try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}save();renderTimers()}
+function driftLeft(){if(!S.drift)return DRIFT_MIN*6e4;return S.drift.paused?S.drift.left:Math.max(0,S.drift.end-Date.now())}
+function driftPause(){if(!S.drift)return;if(S.drift.paused){S.drift.end=Date.now()+S.drift.left;S.drift.paused=false}else{S.drift.left=driftLeft();S.drift.paused=true}save();renderTimers()}
+function driftStop(){S.drift=null;save();renderTimers()}
+function cdStart(min,label){unlockAudio();T={end:Date.now()+min*6e4,label,total:min*6e4};renderTimers()}
+const fmt=ms=>{const s=Math.ceil(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)};
+let driftFired=false;
+setInterval(()=>{
+  if(S.drift&&!S.drift.paused){const l=driftLeft();if(l<=0&&!driftFired){driftFired=true;chime();notify('Drift check','Isolated or integrated right now?');openDrift()}}
+  if(T&&!T.done&&T.end-Date.now()<=0){T.done=true;chime();notify(T.label,'Time is up');toast(T.label+': time is up')}
+  renderTimers(true);
+},1000);
+function openDrift(){const d=document.getElementById('drift');document.getElementById('driftQ').textContent=DRIFT_QS[Math.floor(Math.random()*DRIFT_QS.length)];document.getElementById('driftDis').value='';if(!d.open)d.showModal()}
+document.getElementById('driftReset').onclick=()=>{const v=document.getElementById('driftDis').value.trim();if(v)addDistraction(v);document.getElementById('drift').close();driftFired=false;driftStart();toast('Timer reset to 15 minutes')};
+document.getElementById('driftStop').onclick=()=>{const v=document.getElementById('driftDis').value.trim();if(v)addDistraction(v);document.getElementById('drift').close();driftFired=false;driftStop()};
+
+function timersHTML(){
+  const l=driftLeft(),run=S.drift&&!S.drift.paused;
+  let h=`<div class="timer" id="driftBox"><div class="hint" style="color:inherit;opacity:.85">Drift timer</div><div class="t" id="driftT">${fmt(l)}</div><div class="bar"><b id="driftBar" style="width:${(l/(DRIFT_MIN*6e4))*100}%"></b></div><div class="row" style="justify-content:center">`+
+  (S.drift?`<button class="small" data-a="driftPause">${run?'Pause':'Resume'}</button><button class="small" data-a="driftReset">Reset</button><button class="small" data-a="driftOff">Stop</button>`:`<button class="small" data-a="driftGo">Start 15 min</button>`)+`</div></div>`;
+  if(T){const tl=Math.max(0,T.end-Date.now());h+=`<div class="timer" style="background:var(--acc)"><div class="hint" style="color:inherit;opacity:.9">${esc(T.label)}</div><div class="t" id="cdT">${fmt(tl)}</div><div class="row" style="justify-content:center"><button class="small" data-a="cdOff">Close</button></div></div>`}
+  return h;
+}
+function renderTimers(tick){
+  const box=document.getElementById('timers');if(!box)return;
+  if(tick){const t=document.getElementById('driftT');if(t){const l=driftLeft();t.textContent=fmt(l);document.getElementById('driftBar').style.width=(l/(DRIFT_MIN*6e4))*100+'%'}const c=document.getElementById('cdT');if(c&&T)c.textContent=fmt(Math.max(0,T.end-Date.now()));return}
+  box.innerHTML=timersHTML();
+}
+
+/* ---------- data helpers ---------- */
+function addDistraction(text){S.distractions.unshift({id:uid(),date:today(),at:Date.now(),text,topic:S.active?.topic||''});save()}
+function addConfusion(q){S.confusions.unshift({id:uid(),date:today(),topic:S.active?.topic||'',q,found:'',resolved:false});save()}
+
+/* ---------- views ---------- */
+function setView(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0)}
+function render(){
+  for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===view);
+  const fn={session:vSession,topics:vTopics,tests:vTests,confusion:vConfusion,review:vReview,history:vHistory}[view];
+  app.innerHTML=fn();
+  renderTimers();
+}
+
+/* --- session --- */
+function sessionFlow(a){
+  // returns ordered list of screen keys
+  const t=topic(a.topic);
+  if(a.kind==='test')return ['start',11,12,13,14,'twrap'];
+  const f=['start'];
+  if(!t||!t.planned)f.push(1,2,3,4);
+  f.push(5,6,'learn','wrap');
+  return f;
+}
+function vSession(){
+  const a=S.active;
+  if(!a)return startScreen();
+  const flow=sessionFlow(a);const key=flow[a.i]??'wrap';
+  const done=new Set(a.doneSteps||[]);const t=topic(a.topic);
+  if(t&&t.planned)[1,2,3,4].forEach(n=>done.add(n));
+  const curNums=key==='learn'?[7,8,9,10]:[key];
+  const rail='<div class="rail" aria-label="Steps done">'+Array.from({length:14},(_,k)=>k+1).map(n=>`<i class="${done.has(n)?'on':''} ${curNums.includes(n)?'cur':''}" title="Step ${n}: ${esc(STEPS[n].t)}">${n}</i>`).join('')+'</div>';
+  return `<div class="layout"><div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><div><div class="stage">${a.kind==='test'?'Test session':'Learning session'} · ${esc(tname(a.topic))}</div></div><button class="ghost small" data-a="endSession">End without saving</button></div>
+    ${rail}${screen(key,a)}
+  </div><aside class="side">${sidePanel()}</aside></div>`;
+}
+function sidePanel(){
+  const a=S.active;const conf=S.confusions.filter(c=>a&&c.sid===a.id);const dis=S.distractions.filter(d=>a&&d.sid===a.id);
+  return `<div id="timers"></div>
+  <div class="card"><h3>Confusion log</h3><form data-f="conf" class="row"><input type="text" name="q" placeholder="Turn the fog into a question" aria-label="Confusion question"><button class="pri small">Add</button></form>
+  <ul class="list">${conf.map(c=>`<li>${esc(c.q)}</li>`).join('')||'<li class="empty">No questions yet this session</li>'}</ul></div>
+  <div class="card"><h3>Distraction sheet</h3><form data-f="dis" class="row"><input type="text" name="d" placeholder="What pulled you away" aria-label="Distraction"><button class="small">Log</button></form>
+  <ul class="list">${dis.map(d=>`<li>${esc(d.text)}</li>`).join('')||'<li class="empty">Blank is the goal</li>'}</ul></div>`;
+}
+function checks(n,a){
+  const c=STEPS[n].checks||[];const st=a.checks||{};
+  return c.map((x,i)=>{const k=n+'.'+i;return `<label class="chk ${st[k]?'done':''}"><input type="checkbox" data-c="${k}" ${st[k]?'checked':''}><span>${esc(x)}</span></label>`}).join('');
+}
+function stepCard(n,a,body=''){
+  const s=STEPS[n];
+  return `<div class="card"><div class="stephead"><span class="stepnum">${n}</span><div><h2 style="margin:0">${esc(s.t)}</h2><div class="hint">${esc(s.d)}</div></div></div>
+  <div class="why">${esc(s.why)}</div>${checks(n,a)}${body}</div>`;
+}
+function field(id,label,val,ta,ph=''){return `<label class="f" for="${id}">${label}</label>`+(ta?`<textarea id="${id}" data-in="${id}" placeholder="${esc(ph)}">${esc(val)}</textarea>`:`<input type="text" id="${id}" data-in="${id}" value="${esc(val)}" placeholder="${esc(ph)}">`)}
+function navBtns(a,next='Next step'){return `<div class="nav2"><button class="ghost" data-a="back" ${a.i===0?'disabled':''}>Back</button><button class="pri" data-a="next">${next}</button></div>`}
+function screen(key,a){
+  const t=topic(a.topic)||{};const v=a.vals||{};
+  if(key==='start')return `<div class="card"><h2>Before you start</h2>
+    <p>Stuck getting going? Name the feeling and use its fix. Otherwise go straight on.</p>
+    <div class="grid2" style="gap:10px">${PROCRAST.map((p,i)=>`<button class="ghost" style="text-align:left;height:auto;padding:12px" data-a="proc" data-i="${i}"><b>${esc(p[0])}</b><br><span class="hint">${esc(p[1])}</span></button>`).join('')}</div>
+    <div id="procFix"></div>
+    <p class="hint" style="margin-top:14px">Tiredness check: if you can't be bothered doing easy, good-for-you things, decision energy is low. Do a light task and save planning for later.</p>
+    ${a.kind==='learn'?field('goal','Goal for this session, in one line',v.goal,false,'e.g. Understand how X connects to Y'):''}
+    ${navBtns(a,'I\'m in. Start')}</div>`;
+  if(key===2)return stepCard(2,a,
+    field('purpose','Why am I learning this? What does success look like?',t.purpose,true)+
+    field('objectives','Learning objectives (write your own if none are given)',t.objectives,true)+
+    field('use','How will I use it? Exam, project, presentation, job task…',t.use,false)+
+    `<div class="grid2" style="gap:10px">${field('style','Style (write, solve, present, discuss)',t.style)}${field('level','Level (definitions, application, decisions)',t.level)}</div>`+
+    field('cue','Cue (prompted questions or free recall)',t.cue)+
+    field('reverse','Reverse plan: work backward from the goal, list every step',t.reverse,true)+
+    '<p class="hint">If planning stalls, that\'s decision procrastination. Time-box it to 20 minutes and go with what you have.</p>'+
+    '<button class="ghost small" data-a="cd" data-m="20" data-l="Planning time-box">Start 20-min time-box</button>'+navBtns(a));
+  if([1,3,4].includes(key))return stepCard(key,a,navBtns(a,key===4?'Topic planned. Next':'Next step'));
+  if(key===5){const g=t.purpose?`<div class="why"><b>Topic purpose:</b> ${esc(t.purpose)}</div>`:'';return stepCard(5,a,g+'<button class="acc" data-a="cd" data-m="10" data-l="Priming">Start 10-min priming timer</button>'+field('ideas','The 3 to 5 big ideas, and a guess at how they connect',v.ideas,true)+navBtns(a))}
+  if(key===6)return stepCard(6,a,(v.goal?`<div class="why"><b>Session goal:</b> ${esc(v.goal)}</div>`:'')+(S.drift?'':'<button class="acc" data-a="driftGo">Start the 15-min drift timer</button>')+navBtns(a,'Start learning'));
+  if(key==='learn'){
+    const q=INTEG[(a.qi||0)%INTEG.length];
+    return `<div class="hero"><div class="stage">Ask on each new idea</div><p class="prompt">${esc(q)}</p><button class="small" data-a="nextQ">Another prompt</button></div>`+
+    [7,8,9,10].map(n=>{const s=STEPS[n];const ok=(a.doneSteps||[]).includes(n);return `<div class="card"><div class="stephead"><span class="stepnum" style="${ok?'background:var(--main)':''}">${n}</span><div style="flex:1"><h3 style="margin:0">${esc(s.t)}</h3><div class="hint">${esc(s.d)}</div></div><button class="small ${ok?'pri':'ghost'}" data-a="tog" data-n="${n}" aria-pressed="${ok}">${ok?'Done':'Mark done'}</button></div><p class="hint" style="margin:0">${esc(s.why)}</p>${n===7?'<ul>'+INTEG.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}${n===10?'<p class="hint">Add questions in the Confusion log panel.</p>':''}${checks(n,a)}</div>`}).join('')+
+    `<p class="hint">Flashcards are a last resort: only for isolated facts you tried and failed to connect.</p>${navBtns(a,'Wrap up (3 min)')}`;
+  }
+  if(key==='wrap'){
+    const sugg=[[7,'1 week (simple)'],[14,'2 weeks'],[30,'1 month (complex)']];
+    return `<div class="card"><h2>3-minute wrap-up</h2>
+    <label class="f">How integrated was this session? 1 = isolated facts, 5 = connected network</label>
+    <div class="rate">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-n="${n}" aria-pressed="${v.rating===n}">${n}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" data-c="w.0" ${a.checks?.['w.0']?'checked':''}><span>Open confusion questions are in the log</span></label>
+    <label class="chk"><input type="checkbox" data-c="w.1" ${a.checks?.['w.1']?'checked':''}><span>Leftover can't-connect facts moved into flashcards</span></label>
+    ${field('hook','Zeigarnik hook: next time, start with…',v.hook||'',false,'Stop mid-step so the next start is easy')}
+    <label class="f" for="testDate">Test date (1 week to 1 month out)</label>
+    <div class="row">${sugg.map(([d,l])=>`<button class="small ${v.testDate===addDays(today(),d)?'pri':'ghost'}" data-a="tdate" data-d="${d}">${l}</button>`).join('')}</div>
+    <input type="date" id="testDate" data-in="testDate" value="${esc(v.testDate||'')}" style="margin-top:8px;max-width:220px">
+    <div class="nav2"><button class="ghost" data-a="back">Back</button><button class="pri" data-a="finish">Finish and save session</button></div></div>`;
+  }
+  if(key===11)return stepCard(11,a,`<div class="grid2" style="gap:10px">${field('tstyle','Style',v.tstyle??t.style)}${field('tlevel','Level',v.tlevel??t.level)}</div>${field('tcue','Cue',v.tcue??t.cue)}${field('tplan','What exactly will I do? (questions, explain aloud, solve, teach)',v.tplan,true)}`+navBtns(a));
+  if(key===12)return stepCard(12,a,navBtns(a));
+  if(key===13){const last=S.sessions.filter(s=>s.topic===a.topic&&s.kind==='learn').map(s=>s.date).sort().pop();const d=last?daysBetween(last,today()):null;
+    const msg=d===null?'No learning session logged for this topic yet.':d<7?`Last learned ${d} day${d===1?'':'s'} ago. That may be too early, since little has faded. Test anyway if it's due, or reschedule.`:d>30?`Last learned ${d} days ago. You may be relearning more than testing; that's fine, just note the gaps.`:`Last learned ${d} days ago. Good window for 20 to 30% forgotten.`;
+    return stepCard(13,a,`<div class="hero" style="margin:0 0 8px"><p class="prompt" style="font-size:18px">${esc(msg)}</p></div>`+navBtns(a))}
+  if(key===14)return stepCard(14,a,`<div class="row"><label class="f" for="tlim" style="margin:0">Time limit (min)</label><input type="number" id="tlim" min="1" value="${esc(v.tlim||20)}" data-in="tlim" style="width:100px"><button class="acc" data-a="cdTest">Start test timer</button></div>`+navBtns(a,'Done. Log results'));
+  if(key==='twrap')return `<div class="card"><h2>Results</h2>${field('result','How did it go? Where were the gaps?',v.result,true)}
+    <label class="f">How well did you recall it? 1 = mostly gone, 5 = solid and applied</label>
+    <div class="rate">${[1,2,3,4,5].map(n=>`<button data-a="rate" data-n="${n}" aria-pressed="${v.rating===n}">${n}</button>`).join('')}</div>
+    <label class="f" for="testDate">Next test date (optional)</label>
+    <div class="row">${[[7,'1 week'],[14,'2 weeks'],[30,'1 month']].map(([d,l])=>`<button class="small ${v.testDate===addDays(today(),d)?'pri':'ghost'}" data-a="tdate" data-d="${d}">${l}</button>`).join('')}</div>
+    <input type="date" id="testDate" data-in="testDate" value="${esc(v.testDate||'')}" style="margin-top:8px;max-width:220px">
+    <p class="hint">Mix it up next time: explain it, solve a problem, compare it to another topic, teach it.</p>
+    <div class="nav2"><button class="ghost" data-a="back">Back</button><button class="pri" data-a="finish">Finish and save test</button></div></div>`;
+  return '';
+}
+function startScreen(){
+  const due=S.tests.filter(x=>!x.done&&x.due<=addDays(today(),2)).sort((a,b)=>a.due.localeCompare(b.due));
+  const opts=S.topics.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.planned?'':' (needs planning)'}</option>`).join('');
+  const openC=S.confusions.filter(c=>!c.resolved).length;
+  const last=S.sessions.filter(s=>s.hook).slice(-1)[0];
+  return `<div class="grid2">
+  <div class="card" style="background:var(--main);color:#fff;border:0"><h2>Start a session</h2>
+    <form data-f="start">
+    <label class="f" for="stTopic">Topic</label>
+    <select id="stTopic" name="topic">${opts}<option value="__new">+ New topic…</option></select>
+    <div id="newT" ${S.topics.length?'hidden':''}><label class="f" for="stNew">New topic name</label><input type="text" id="stNew" name="newname" placeholder="e.g. Cell biology, chapter 3"></div>
+    <label class="f">Kind</label>
+    <div class="row"><label class="row" style="gap:6px"><input type="radio" name="kind" value="learn" checked> Learning (steps 5 to 10)</label><label class="row" style="gap:6px"><input type="radio" name="kind" value="test"> Test (steps 11 to 14)</label></div>
+    <p class="hint" style="color:#fff;opacity:.85">A topic you haven't planned yet runs steps 1 to 4 first.</p>
+    <button class="acc" style="width:100%;margin-top:6px">Begin</button></form>
+  </div>
+  <div>
+    ${last?`<div class="card"><div class="stage">Last time you said to start with</div><p class="prompt" style="font-size:20px">${esc(last.hook)}</p><div class="hint">${esc(tname(last.topic))} · ${nice(last.date)}</div></div>`:''}
+    <div class="card"><h3>Tests due</h3>${due.length?'<ul class="list">'+due.map(x=>`<li class="row" style="justify-content:space-between"><span>${esc(tname(x.topic))} ${duePill(x.due)}</span><button class="small pri" data-a="startTest" data-t="${esc(x.topic)}">Test now</button></li>`).join('')+'</ul>':'<p class="empty">Nothing due in the next two days</p>'}</div>
+    <div class="card"><h3>Bad-week minimum</h3><p class="hint">When everything falls apart, do only this.</p>
+      <ol style="margin:0;padding-left:20px"><li>Open the material and do 2 minutes (permission to stop is real).</li><li>Ask: "How does this connect to something I already know?"</li><li>Write one confusion question or one thing to test later.</li></ol>
+      <div class="row" style="margin-top:10px"><button class="small acc" data-a="cd" data-m="2" data-l="2-minute start">2-minute timer</button><button class="small" data-a="go" data-v="confusion">Add a question (${openC} open)</button></div></div>
+  </div></div>
+  <div id="timers" ${T?"":"hidden"} style="max-width:360px"></div>`;
+}
+function duePill(d){const n=daysBetween(today(),d);return n<0?`<span class="pill late">${-n}d overdue</span>`:n===0?'<span class="pill late">today</span>':n<=3?`<span class="pill soon">in ${n}d</span>`:`<span class="pill">${nice(d)}</span>`}
+
+/* --- topics --- */
+let editTopic=null;
+function vTopics(){
+  if(editTopic){const t=topic(editTopic)||{};return `<div class="card"><h2>${esc(t.name||'New topic')}</h2><form data-f="topic">
+    <label class="f" for="tn">Name</label><input type="text" id="tn" name="name" value="${esc(t.name||'')}" required>
+    <label class="f" for="tp">Purpose: why, and what does success look like?</label><textarea id="tp" name="purpose">${esc(t.purpose||'')}</textarea>
+    <label class="f" for="to">Learning objectives</label><textarea id="to" name="objectives">${esc(t.objectives||'')}</textarea>
+    <label class="f" for="tu">How I'll use it</label><input type="text" id="tu" name="use" value="${esc(t.use||'')}">
+    <div class="grid2" style="gap:10px"><div><label class="f" for="ts">Style</label><input type="text" id="ts" name="style" value="${esc(t.style||'')}"></div><div><label class="f" for="tl">Level</label><input type="text" id="tl" name="level" value="${esc(t.level||'')}"></div></div>
+    <label class="f" for="tc">Cue</label><input type="text" id="tc" name="cue" value="${esc(t.cue||'')}">
+    <label class="f" for="tr">Reverse plan</label><textarea id="tr" name="reverse">${esc(t.reverse||'')}</textarea>
+    <label class="chk"><input type="checkbox" name="planned" ${t.planned?'checked':''}><span>Steps 1 to 4 done (measure, purpose, schedule, priming slots)</span></label>
+    <div class="nav2"><span class="row">${t.id?'<button type="button" class="ghost" data-a="delTopic">Delete topic</button>':''}</span><span class="row"><button type="button" class="ghost" data-a="cancelTopic">Cancel</button><button class="pri">Save</button></span></div></form></div>`}
+  return `<div class="row" style="justify-content:space-between"><h2>Topics</h2><button class="pri" data-a="newTopic">New topic</button></div>
+  ${S.topics.length?`<div class="grid2">${S.topics.map(t=>{const ss=S.sessions.filter(s=>s.topic===t.id);const nx=S.tests.filter(x=>x.topic===t.id&&!x.done).sort((a,b)=>a.due.localeCompare(b.due))[0];return `<div class="card"><h3>${esc(t.name)}</h3>
+    <p class="hint">${t.planned?'Planned':'Needs steps 1 to 4'} · ${ss.length} session${ss.length===1?'':'s'}${nx?' · test '+nice(nx.due):''}</p>${t.purpose?`<p>${esc(t.purpose)}</p>`:''}
+    <div class="row"><button class="small pri" data-a="startLearn" data-t="${esc(t.id)}">Learn</button><button class="small" data-a="startTest" data-t="${esc(t.id)}">Test</button><button class="small ghost" data-a="editTopic" data-t="${esc(t.id)}">Edit plan</button></div></div>`}).join('')}</div>`:'<div class="card"><p class="empty">No topics yet. Start a session or add one here.</p></div>'}`;
+}
+
+/* --- tests --- */
+function vTests(){
+  const open=S.tests.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due));
+  const done=S.tests.filter(x=>x.done).sort((a,b)=>b.due.localeCompare(a.due));
+  return `<h2>Test tracker</h2><p class="hint">Test at about 20 to 30% forgotten: usually 1 week to 1 month after learning.</p>
+  <div class="card"><form data-f="addTest" class="row"><select name="topic" style="flex:1 1 200px" aria-label="Topic">${S.topics.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select><input type="date" name="due" value="${addDays(today(),7)}" style="flex:0 1 180px" aria-label="Due date"><button class="pri small" ${S.topics.length?'':'disabled'}>Add test date</button></form></div>
+  <div class="card"><h3>Coming up</h3>${open.length?`<table class="stack"><thead><tr><th>Topic</th><th>Learned on</th><th>Due</th><th>How I'll test</th><th></th></tr></thead><tbody>${open.map(x=>{const t=topic(x.topic)||{};return `<tr><td>${esc(tname(x.topic))}</td><td>${x.learned?nice(x.learned):''}</td><td>${duePill(x.due)}</td><td>${esc([t.style,t.level,t.cue].filter(Boolean).join(' · '))}</td><td><div class="row"><button class="small pri" data-a="startTest" data-t="${esc(x.topic)}">Test now</button><button class="small ghost" data-a="delTest" data-id="${esc(x.id)}">Remove</button></div></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No tests scheduled</p>'}</div>
+  <div class="card"><h3>Done</h3>${done.length?`<table class="stack"><thead><tr><th>Topic</th><th>Tested</th><th>Recall</th><th>Result and gaps</th></tr></thead><tbody>${done.map(x=>`<tr><td>${esc(tname(x.topic))}</td><td>${nice(x.doneOn||x.due)}</td><td>${x.rating?esc(x.rating)+'/5':''}</td><td>${esc(x.result||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nothing tested yet</p>'}</div>`;
+}
+
+/* --- confusion --- */
+let confFilter='open';
+function vConfusion(){
+  const list=S.confusions.filter(c=>confFilter==='all'||(confFilter==='open'?!c.resolved:c.resolved));
+  return `<h2>Confusion log</h2><p class="hint">Confusion means you're thinking deeply. Turn it into a specific question, then chase the answer.</p>
+  <div class="card"><form data-f="conf2" class="row"><select name="topic" style="flex:0 1 200px" aria-label="Topic"><option value="">No topic</option>${S.topics.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select><input type="text" name="q" placeholder="My question" style="flex:1 1 240px" aria-label="Question"><button class="pri small">Add</button></form></div>
+  <div class="row" style="margin-bottom:12px">${['open','resolved','all'].map(f=>`<button class="small ${confFilter===f?'pri':'ghost'}" data-a="cf" data-f="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>
+  ${list.length?list.map(c=>`<div class="card"><div class="row" style="justify-content:space-between"><div><div class="stage">${esc(tname(c.topic))} · ${nice(c.date)}</div><h3 style="margin:0">${esc(c.q)}</h3></div><button class="small ${c.resolved?'pri':'ghost'}" data-a="res" data-id="${esc(c.id)}">${c.resolved?'Resolved':'Mark resolved'}</button></div>
+  <label class="f" for="cf_${esc(c.id)}">What I found</label><textarea id="cf_${esc(c.id)}" data-found="${esc(c.id)}">${esc(c.found)}</textarea>
+  <button class="small ghost" data-a="delConf" data-id="${esc(c.id)}" style="margin-top:8px">Delete</button></div>`).join(''):'<div class="card"><p class="empty">Nothing here</p></div>'}`;
+}
+
+/* --- weekly review --- */
+function weekKey(){const d=new Date();const day=(d.getDay()+6)%7;const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day);return m.getFullYear()+'-'+pad(m.getMonth()+1)+'-'+pad(m.getDate())}
+function vReview(){
+  const wk=weekKey();const r=S.reviews[wk]||{c:{},adjust:'',chain:''};
+  const since=addDays(today(),-7);
+  const ss=S.sessions.filter(s=>s.date>=since&&s.kind==='learn');const rated=ss.filter(s=>s.rating);
+  const avg=rated.length?(rated.reduce((a,s)=>a+s.rating,0)/rated.length).toFixed(1):'–';
+  const dis=S.distractions.filter(d=>d.date>=since);
+  const counts={};dis.forEach(d=>{const k=d.text.toLowerCase().trim();counts[k]=(counts[k]||0)+1});
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const dueWk=S.tests.filter(x=>!x.done&&x.due<=addDays(today(),7));
+  const prev=Object.keys(S.reviews).filter(k=>k<wk).sort().pop();
+  return `<h2>Weekly review</h2><p class="hint">Fifteen minutes, week of ${nice(wk)}. Cue, monitor, adjust.</p>
+  <div class="stats"><div><div class="big">${ss.length}</div>sessions this week</div><div><div class="big">${avg}</div>avg integration (1 to 5)</div><div><div class="big">${dis.length}</div>distractions logged</div><div><div class="big">${dueWk.length}</div>tests due in 7 days</div></div>
+  ${prev&&S.reviews[prev].adjust?`<div class="hero"><div class="stage">Last week's adjustment</div><p class="prompt" style="font-size:19px">${esc(S.reviews[prev].adjust)}</p></div>`:''}
+  <div class="grid2"><div class="card">${REVIEW.map((x,i)=>`<label class="chk ${r.c[i]?'done':''}"><input type="checkbox" data-rv="${i}" ${r.c[i]?'checked':''}><span><b>${x[0]}:</b> ${esc(x[1])}</span></label>`).join('')}
+  <label class="f" for="rvA">My ONE adjustment for next week</label><textarea id="rvA" data-rvf="adjust">${esc(r.adjust)}</textarea>
+  <label class="f" for="rvC">Behavior chain and one fix (if any red flags)</label><textarea id="rvC" data-rvf="chain" placeholder="sit down → phone → Instagram → an hour gone. Fix: phone in another room">${esc(r.chain)}</textarea></div>
+  <div><div class="card"><h3>Top distractions this week</h3>${top.length?'<ul class="list">'+top.map(([k,n])=>`<li>${esc(k)} <span class="pill">${n}×</span></li>`).join('')+'</ul>':'<p class="empty">None logged</p>'}</div>
+  <div class="card"><h3>Tests due this week</h3>${dueWk.length?'<ul class="list">'+dueWk.map(x=>`<li>${esc(tname(x.topic))} ${duePill(x.due)}</li>`).join('')+'</ul>':'<p class="empty">None</p>'}</div>
+  <div class="card"><h3>Monthly: my rate limiter</h3><p class="hint">If mindset resonates at all, start there.</p>
+  <select data-hab="dim" aria-label="Rate limiter"><option value="">Pick a dimension</option>${DIMS.map(d=>`<option ${S.habits.dim===d[0]?'selected':''}>${d[0]}</option>`).join('')}</select>
+  ${S.habits.dim?(()=>{const d=DIMS.find(x=>x[0]===S.habits.dim);return `<p class="hint" style="margin-top:8px"><b>Warning signs:</b> ${esc(d[1])}<br><b>Try:</b> ${esc(d[2])}</p>`})():''}
+  <label class="f" for="h1">Focus habit 1</label><input type="text" id="h1" data-hab="h1" value="${esc(S.habits.h1)}">
+  <label class="f" for="h2">Focus habit 2 (optional)</label><input type="text" id="h2" data-hab="h2" value="${esc(S.habits.h2)}"></div></div></div>`;
+}
+
+/* --- history --- */
+function vHistory(){
+  const ss=[...S.sessions].reverse();
+  return `<h2>History</h2>
+  <div class="card">${ss.length?`<table class="stack"><thead><tr><th>Date</th><th>Topic</th><th>Kind</th><th>Goal / result</th><th>Rating</th><th>Next time start with</th></tr></thead><tbody>${ss.map(s=>`<tr><td>${nice(s.date)}</td><td>${esc(tname(s.topic))}</td><td>${s.kind==='test'?'Test':'Learn'}</td><td>${esc(s.goal||s.result||'')}</td><td>${s.rating?esc(s.rating)+'/5':''}</td><td>${esc(s.hook||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No sessions yet</p>'}</div>
+  <div class="card"><h3>Distraction sheet</h3>${S.distractions.length?'<ul class="list">'+S.distractions.slice(0,50).map(d=>`<li>${esc(d.text)} <span class="hint">· ${nice(d.date)}${d.topic?' · '+esc(tname(d.topic)):''}</span></li>`).join('')+'</ul>':'<p class="empty">Blank. Nice.</p>'}</div>
+  <div class="card"><h3>Backup</h3><p class="hint">Your data lives in this browser only. Copy it somewhere safe now and then, or paste a backup to restore it on another device.</p>
+  <div class="row"><button class="pri" data-a="copyData">Copy backup</button><button data-a="dlData">Download backup file</button></div>
+  <label class="f" for="imp">Restore from backup</label><textarea id="imp" placeholder="Paste backup text here"></textarea><button class="ghost" data-a="impData" style="margin-top:8px">Restore (replaces current data)</button></div>`;
+}
+
+/* ---------- actions ---------- */
+function startSession(topicId,kind){
+  if(S.active&&!confirmEnd())return;
+  S.active={id:uid(),topic:topicId,kind,i:0,checks:{},vals:{},doneSteps:[],qi:0,started:Date.now()};
+  save();setView('session');
+}
+function confirmEnd(){return true}
+function persistTopicFields(a){
+  const t=topic(a.topic);if(!t)return;
+  for(const k of ['purpose','objectives','use','style','level','cue','reverse']){const el=document.getElementById(k);if(el)t[k]=el.value}
+}
+function collectInputs(){
+  const a=S.active;if(!a)return;
+  for(const el of document.querySelectorAll('[data-in]')){a.vals[el.dataset.in]=el.value}
+  persistTopicFields(a);
+}
+function markStep(key){const a=S.active;if(typeof key==='number'&&!a.doneSteps.includes(key))a.doneSteps.push(key)}
+function finish(){
+  collectInputs();const a=S.active;const v=a.vals;
+  const flow=sessionFlow(a);flow.forEach(k=>typeof k==='number'&&markStep(k));
+  const rec={id:a.id,topic:a.topic,kind:a.kind,date:today(),rating:v.rating||null,goal:v.goal||'',hook:v.hook||'',result:v.result||'',ideas:v.ideas||'',steps:[...a.doneSteps],mins:Math.round((Date.now()-a.started)/6e4)};
+  S.sessions.push(rec);
+  const t=topic(a.topic);if(t&&a.kind==='learn'&&[1,2,3,4].every(n=>a.doneSteps.includes(n)))t.planned=true;
+  if(a.kind==='test'){const open=S.tests.filter(x=>x.topic===a.topic&&!x.done).sort((p,q)=>p.due.localeCompare(q.due))[0];
+    if(open){open.done=true;open.doneOn=today();open.result=v.result||'';open.rating=v.rating||null}
+    else S.tests.push({id:uid(),topic:a.topic,due:today(),done:true,doneOn:today(),result:v.result||'',rating:v.rating||null})}
+  if(v.testDate)S.tests.push({id:uid(),topic:a.topic,learned:today(),due:v.testDate,done:false});
+  S.active=null;driftFired=false;S.drift=null;T=null;save();
+  toast(a.kind==='test'?'Test saved':'Session saved. Nice work.');setView('session');
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const A=b.dataset.a;const a=S.active;
+  if(A==='next'){collectInputs();const flow=sessionFlow(a);markStep(flow[a.i]);
+    if(flow[a.i]===4){const t=topic(a.topic);if(t){t.planned=true}a.i=sessionFlow(a).indexOf(5)}else a.i=Math.min(a.i+1,flow.length-1);
+    if(sessionFlow(a)[a.i]==='learn'&&!S.drift)driftStart();
+    save();render();window.scrollTo(0,0)}
+  else if(A==='back'){collectInputs();a.i=Math.max(0,a.i-1);save();render()}
+  else if(A==='endSession'){openModal('End this session without saving?','Your confusion questions and distractions stay in the log.',[['Keep going',''],['End it','end']],r=>{if(r==='end'){S.active=null;S.drift=null;T=null;save();render()}})}
+  else if(A==='proc'){const p=PROCRAST[+b.dataset.i];document.getElementById('procFix').innerHTML=`<div class="hero" style="margin-top:12px"><div class="stage">${esc(p[1])}</div><p class="prompt" style="font-size:19px">${esc(p[2])}</p><button class="small acc" data-a="cd" data-m="2" data-l="2-minute start">Start a 2-minute timer</button></div>`}
+  else if(A==='cd'){cdStart(+b.dataset.m,b.dataset.l);if(!document.getElementById('timers')||document.getElementById('timers').hidden){const tb=document.getElementById('timers');if(tb){tb.hidden=false}}toast(b.dataset.l+' started')}
+  else if(A==='cdTest'){collectInputs();cdStart(+(a.vals.tlim||20),'Test time limit')}
+  else if(A==='cdOff'){T=null;renderTimers()}
+  else if(A==='driftGo'){driftStart();if(a&&sessionFlow(a)[a.i]===6){a.checks['6.2']=true;save();render()}}
+  else if(A==='driftPause')driftPause();
+  else if(A==='driftReset'){driftFired=false;driftStart()}
+  else if(A==='driftOff'){driftFired=false;driftStop()}
+  else if(A==='nextQ'){a.qi=(a.qi||0)+1;save();render()}
+  else if(A==='tog'){const n=+b.dataset.n;a.doneSteps=a.doneSteps.includes(n)?a.doneSteps.filter(x=>x!==n):[...a.doneSteps,n];save();render()}
+  else if(A==='rate'){collectInputs();a.vals.rating=+b.dataset.n;save();render()}
+  else if(A==='tdate'){collectInputs();a.vals.testDate=addDays(today(),+b.dataset.d);save();render()}
+  else if(A==='finish')finish();
+  else if(A==='startTest')startSession(b.dataset.t,'test');
+  else if(A==='startLearn')startSession(b.dataset.t,'learn');
+  else if(A==='go')setView(b.dataset.v);
+  else if(A==='newTopic'){editTopic='__new';render()}
+  else if(A==='editTopic'){editTopic=b.dataset.t;render()}
+  else if(A==='cancelTopic'){editTopic=null;render()}
+  else if(A==='delTopic'){openModal('Delete this topic?','Its sessions and tests stay in history.',[['Cancel',''],['Delete','del']],r=>{if(r==='del'){S.topics=S.topics.filter(t=>t.id!==editTopic);S.tests=S.tests.filter(x=>x.topic!==editTopic||x.done);editTopic=null;save();render()}})}
+  else if(A==='delTest'){S.tests=S.tests.filter(x=>x.id!==b.dataset.id);save();render()}
+  else if(A==='cf'){confFilter=b.dataset.f;render()}
+  else if(A==='res'){const c=S.confusions.find(x=>x.id===b.dataset.id);c.resolved=!c.resolved;save();render()}
+  else if(A==='delConf'){S.confusions=S.confusions.filter(x=>x.id!==b.dataset.id);save();render()}
+  else if(A==='copyData'){const txt=JSON.stringify(S);navigator.clipboard?.writeText(txt).then(()=>toast('Backup copied'),()=>{document.getElementById('imp').value=txt;toast('Copy blocked: backup is in the box below, copy it from there')})}
+  else if(A==='dlData'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='learning-backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){toast('Download blocked here. Use Copy backup.')}}
+  else if(A==='impData'){try{const d=JSON.parse(document.getElementById('imp').value);if(!d||!Array.isArray(d.topics))throw 0;openModal('Replace all current data with this backup?','',[['Cancel',''],['Restore','ok']],r=>{if(r==='ok'){S=Object.assign(blank(),d);save();toast('Restored');render()}})}catch(err){toast('That doesn\'t look like a backup')}}
+});
+app.addEventListener('change',e=>{
+  const el=e.target;const a=S.active;
+  if(el.dataset.c){a.checks[el.dataset.c]=el.checked;el.closest('.chk')?.classList.toggle('done',el.checked);save()}
+  else if(el.dataset.rv){const wk=weekKey();S.reviews[wk]=S.reviews[wk]||{c:{},adjust:'',chain:''};S.reviews[wk].c[el.dataset.rv]=el.checked;el.closest('.chk')?.classList.toggle('done',el.checked);save()}
+  else if(el.dataset.hab){S.habits[el.dataset.hab]=el.value;save();if(el.dataset.hab==='dim')render()}
+  else if(el.id==='stTopic'){document.getElementById('newT').hidden=el.value!=='__new'}
+});
+app.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.in&&S.active){S.active.vals[el.dataset.in]=el.value;persistTopicFields(S.active);save()}
+  else if(el.dataset.found){const c=S.confusions.find(x=>x.id===el.dataset.found);c.found=el.value;save()}
+  else if(el.dataset.rvf){const wk=weekKey();S.reviews[wk]=S.reviews[wk]||{c:{},adjust:'',chain:''};S.reviews[wk][el.dataset.rvf]=el.value;save()}
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;const fd=new FormData(f);const F=f.dataset.f;
+  if(F==='start'){let id=fd.get('topic');if(!id||id==='__new'){const n=(fd.get('newname')||'').trim();if(!n){toast('Name the topic first');return}id=uid();S.topics.push({id,name:n,planned:false})}startSession(id,fd.get('kind'))}
+  else if(F==='conf'){const q=(fd.get('q')||'').trim();if(!q)return;addConfusion(q);S.confusions[0].sid=S.active?.id;save();render();toast('Question logged')}
+  else if(F==='dis'){const d=(fd.get('d')||'').trim();if(!d)return;addDistraction(d);S.distractions[0].sid=S.active?.id;save();render();toast('Logged. Back to it.')}
+  else if(F==='conf2'){const q=(fd.get('q')||'').trim();if(!q)return;S.confusions.unshift({id:uid(),date:today(),topic:fd.get('topic')||'',q,found:'',resolved:false});save();render()}
+  else if(F==='addTest'){S.tests.push({id:uid(),topic:fd.get('topic'),due:fd.get('due')||today(),done:false});save();render()}
+  else if(F==='topic'){const isNew=editTopic==='__new';const t=isNew?{id:uid()}:topic(editTopic);for(const k of ['name','purpose','objectives','use','style','level','cue','reverse'])t[k]=(fd.get(k)||'').trim();t.planned=!!fd.get('planned');if(isNew)S.topics.push(t);editTopic=null;save();render();toast('Topic saved')}
+});
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){editTopic=null;setView(b.dataset.v)}});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==view&&document.querySelector(`#nav [data-v="${CSS.escape(v)}"]`)){view=v;render()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-a="driftGo"],[data-a="cd"],[data-a="cdTest"]'))unlockAudio()},true);
+
+/* modal (no native confirm in sandboxes) */
+function openModal(title,body,btns,cb){const m=document.getElementById('modal');m.innerHTML=`<h2>${esc(title)}</h2>${body?`<p>${esc(body)}</p>`:''}<div class="nav2">${btns.map(([l,v],i)=>`<button class="${i===btns.length-1?'pri':'ghost'}" data-r="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+  m.onclick=e=>{const b=e.target.closest('[data-r]');if(b){m.close();cb(b.dataset.r)}};m.showModal()}
+
+/* side panel uses its own delegation since it lives inside #app too (handled above) */
+render();
+if(S.drift&&!S.drift.paused&&driftLeft()<=0){driftFired=true;openDrift()}
+}
+</script>
+</body>
+</html>
