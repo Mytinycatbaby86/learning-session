@@ -106,7 +106,7 @@ input[type=radio]{accent-color:var(--main)}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1>Learning session</h1><span class="hint">14 steps, one at a time</span></div>
+  <div class="top"><h1>Learning session</h1><span class="hint">14 steps, one at a time</span><button id="syncBtn" class="small ghost" hidden style="margin-left:auto">Sync off</button></div>
   <nav id="nav">
     <button data-v="session">Session</button>
     <button data-v="topics">Topics</button>
@@ -130,6 +130,7 @@ input[type=radio]{accent-color:var(--main)}
 <dialog id="modal"></dialog>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 const KEY='learning-session-app-v1';
@@ -183,7 +184,80 @@ const blank=()=>({topics:[],sessions:[],confusions:[],distractions:[],tests:[],r
 let S;
 try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
 let canSave=true;
-const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;toast('This browser won\'t save. Use Backup on the History tab.')}};
+const saveLocal=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;toast('This browser won\'t save. Use Backup on the History tab.')}};
+const save=()=>{S._ts=Date.now();saveLocal();Sync.queue()};
+const tomb=(...ids)=>{S._del=[...(S._del||[]),...ids].slice(-3000)};
+
+/* ---------- sync (Supabase) ---------- */
+// Fill these two in to turn sync on. The anon / publishable key is meant to be public;
+// row level security keeps each person's data private.
+const SB_URL='';
+const SB_KEY='';
+const SYNC_ARR=['topics','sessions','confusions','distractions','tests'];
+function shareable(s){const o={};for(const k of [...SYNC_ARR,'reviews','habits','_del','_ts'])o[k]=s[k];return o}
+function mergeDocs(loc,rem){
+  const remNewer=(rem._ts||0)>(loc._ts||0);const nw=remNewer?rem:loc,od=remNewer?loc:rem;
+  const del=new Set([...(loc._del||[]),...(rem._del||[])]);
+  const out={_del:[...del].slice(-3000),_ts:Math.max(loc._ts||0,rem._ts||0)};
+  for(const k of SYNC_ARR){const m=new Map();for(const it of (od[k]||[]))m.set(it.id,it);for(const it of (nw[k]||[]))m.set(it.id,it);
+    const seen=new Set();out[k]=[];for(const it of [...(nw[k]||[]),...(od[k]||[])]){if(!it||seen.has(it.id)||del.has(it.id))continue;seen.add(it.id);out[k].push(m.get(it.id))}}
+  out.sessions.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  out.confusions.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  out.distractions.sort((a,b)=>(b.at||0)-(a.at||0));
+  out.reviews=Object.assign({},od.reviews,nw.reviews);out.habits=Object.assign({},od.habits,nw.habits);
+  return out}
+const Sync={sb:null,user:null,state:'off',t:null,busy:false,again:false,
+  init(){if(!SB_URL||!SB_KEY||!window.supabase)return;
+    try{this.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){return}
+    document.getElementById('syncBtn').hidden=false;
+    this.sb.auth.onAuthStateChange((ev,session)=>{const was=this.user?.id;this.user=session?.user||null;this.badge();if(this.user&&this.user.id!==was)this.now()});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.now()});
+    window.addEventListener('online',()=>this.now());
+    setInterval(()=>{if(document.visibilityState==='visible')this.now()},60000);
+  },
+  queue(){if(!this.user)return;clearTimeout(this.t);this.t=setTimeout(()=>this.now(),1500);this.set('pending')},
+  set(s){this.state=s;this.badge()},
+  badge(){const b=document.getElementById('syncBtn');if(!b)return;b.textContent=!this.user?'Sync off':{pending:'Saving…',syncing:'Syncing…',ok:'Synced',error:'Sync paused'}[this.state]||'Synced'},
+  async now(){if(!this.sb||!this.user)return;if(this.busy){this.again=true;return}this.busy=true;this.set('syncing');
+    try{
+      const {data,error}=await this.sb.from('learning_data').select('data').eq('user_id',this.user.id).maybeSingle();if(error)throw error;
+      const rem=data?.data;const localChanged=(S._ts||0)>(S._synced||0);
+      if(rem){const before=JSON.stringify(shareable(S));const merged=localChanged?mergeDocs(shareable(S),rem):rem;
+        const keep={active:S.active,drift:S.drift};S=Object.assign(blank(),merged,keep);S._synced=localChanged?0:(S._ts||0);saveLocal();
+        if(JSON.stringify(shareable(S))!==before)softRender()}
+      if(!rem||localChanged){const doc=shareable(S);if(!doc._ts)doc._ts=S._ts=Date.now();
+        const {error:e2}=await this.sb.from('learning_data').upsert({user_id:this.user.id,data:doc,updated_at:new Date().toISOString()});if(e2)throw e2;
+        S._synced=S._ts;saveLocal()}
+      this.set('ok');
+    }catch(e){console.warn('sync',e);this.set('error')}
+    finally{this.busy=false;if(this.again){this.again=false;this.now()}}
+  }
+};
+function softRender(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&app.contains(a))return;render()}
+function syncDialog(){
+  const m=document.getElementById('modal');const u=Sync.user;
+  m.innerHTML=u?`<h2>Sync</h2><p>Signed in as <b>${esc(u.email)}</b>. Everything you enter saves to your account and appears on your other devices automatically.</p><p class="hint">Status: ${esc(document.getElementById('syncBtn').textContent)}</p><div class="nav2"><button class="ghost" data-s="out">Sign out</button><span class="row"><button class="ghost" data-s="close">Close</button><button class="pri" data-s="now">Sync now</button></span></div>`
+  :`<h2>Sync your devices</h2><p class="hint">Sign in with the same email and password on your phone and computer. Your data stays private to your account.</p>
+  <form id="authF"><label class="f" for="aE">Email</label><input type="email" id="aE" autocomplete="email" required style="width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:transparent">
+  <label class="f" for="aP">Password</label><input type="password" id="aP" autocomplete="current-password" minlength="6" required style="width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:transparent">
+  <p class="hint" id="aMsg" role="status"></p>
+  <div class="nav2"><button type="button" class="ghost" data-s="close">Not now</button><span class="row"><button type="button" class="ghost" data-s="up">Create account</button><button class="pri" data-s="in">Sign in</button></span></div></form>`;
+  const msg=t=>{const e=document.getElementById('aMsg');if(e)e.textContent=t};
+  const creds=()=>({email:document.getElementById('aE').value.trim(),password:document.getElementById('aP').value});
+  m.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;
+    if(s==='close'){m.close();return}
+    if(s==='now'){Sync.now();m.close();return}
+    if(s==='out'){await Sync.sb.auth.signOut();m.close();toast('Signed out. Data stays on this device.');return}
+    if(s==='up'){e.preventDefault();const c=creds();if(!c.email||c.password.length<6){msg('Enter an email and a password of at least 6 characters.');return}
+      msg('Creating account…');const {data,error}=await Sync.sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error){msg(error.message);return}
+      if(data.session){m.close();toast('Account created. Syncing.')}else msg('Check your email and click the confirm link, then come back and Sign in.')}
+  };
+  m.onsubmit=async e=>{e.preventDefault();const c=creds();document.getElementById('aMsg').textContent='Signing in…';
+    const {error}=await Sync.sb.auth.signInWithPassword(c);if(error){msg(error.message);return}m.close();toast('Signed in. Syncing.')};
+  if(!m.open)m.showModal();
+}
+document.getElementById('syncBtn').onclick=syncDialog;
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -510,11 +584,11 @@ app.addEventListener('click',e=>{
   else if(A==='newTopic'){editTopic='__new';render()}
   else if(A==='editTopic'){editTopic=b.dataset.t;render()}
   else if(A==='cancelTopic'){editTopic=null;render()}
-  else if(A==='delTopic'){openModal('Delete this topic?','Its sessions and tests stay in history.',[['Cancel',''],['Delete','del']],r=>{if(r==='del'){S.topics=S.topics.filter(t=>t.id!==editTopic);S.tests=S.tests.filter(x=>x.topic!==editTopic||x.done);editTopic=null;save();render()}})}
-  else if(A==='delTest'){S.tests=S.tests.filter(x=>x.id!==b.dataset.id);save();render()}
+  else if(A==='delTopic'){openModal('Delete this topic?','Its sessions and tests stay in history.',[['Cancel',''],['Delete','del']],r=>{if(r==='del'){tomb(editTopic,...S.tests.filter(x=>x.topic===editTopic&&!x.done).map(x=>x.id));S.topics=S.topics.filter(t=>t.id!==editTopic);S.tests=S.tests.filter(x=>x.topic!==editTopic||x.done);editTopic=null;save();render()}})}
+  else if(A==='delTest'){tomb(b.dataset.id);S.tests=S.tests.filter(x=>x.id!==b.dataset.id);save();render()}
   else if(A==='cf'){confFilter=b.dataset.f;render()}
   else if(A==='res'){const c=S.confusions.find(x=>x.id===b.dataset.id);c.resolved=!c.resolved;save();render()}
-  else if(A==='delConf'){S.confusions=S.confusions.filter(x=>x.id!==b.dataset.id);save();render()}
+  else if(A==='delConf'){tomb(b.dataset.id);S.confusions=S.confusions.filter(x=>x.id!==b.dataset.id);save();render()}
   else if(A==='copyData'){const txt=JSON.stringify(S);navigator.clipboard?.writeText(txt).then(()=>toast('Backup copied'),()=>{document.getElementById('imp').value=txt;toast('Copy blocked: backup is in the box below, copy it from there')})}
   else if(A==='dlData'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='learning-backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){toast('Download blocked here. Use Copy backup.')}}
   else if(A==='impData'){try{const d=JSON.parse(document.getElementById('imp').value);if(!d||!Array.isArray(d.topics))throw 0;openModal('Replace all current data with this backup?','',[['Cancel',''],['Restore','ok']],r=>{if(r==='ok'){S=Object.assign(blank(),d);save();toast('Restored');render()}})}catch(err){toast('That doesn\'t look like a backup')}}
@@ -551,6 +625,7 @@ function openModal(title,body,btns,cb){const m=document.getElementById('modal');
 
 /* side panel uses its own delegation since it lives inside #app too (handled above) */
 render();
+Sync.init();
 if(S.drift&&!S.drift.paused&&driftLeft()<=0){driftFired=true;openDrift()}
 }
 </script>

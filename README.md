@@ -10,3 +10,19 @@ A one-page app that walks you through a study session using Justin Sung's 14-ste
 Everything saves in your browser (localStorage). Use **History → Backup** to copy your data to another device.
 
 Open `index.html` in a browser, or turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`).
+
+## Sync between devices (optional)
+
+Sync uses a free [Supabase](https://supabase.com) project. Put the project URL and its anon/publishable key in `SB_URL` and `SB_KEY` near the top of the script in `index.html`. The key is meant to be public; row level security keeps each account's data private. Table setup:
+
+```sql
+create table public.learning_data (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.learning_data enable row level security;
+create policy "own row" on public.learning_data for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.learning_data to authenticated;
+```
