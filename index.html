@@ -191,8 +191,8 @@ const tomb=(...ids)=>{S._del=[...(S._del||[]),...ids].slice(-3000)};
 /* ---------- sync (Supabase) ---------- */
 // Fill these two in to turn sync on. The anon / publishable key is meant to be public;
 // row level security keeps each person's data private.
-const SB_URL='';
-const SB_KEY='';
+const SB_URL='https://dnjncozhkbxznxdyvqrc.supabase.co';
+const SB_KEY='sb_publishable_cYYUBrh-X7c-cuodZvON-Q_DdMQI27L';
 const SYNC_ARR=['topics','sessions','confusions','distractions','tests'];
 function shareable(s){const o={};for(const k of [...SYNC_ARR,'reviews','habits','_del','_ts'])o[k]=s[k];return o}
 function mergeDocs(loc,rem){
