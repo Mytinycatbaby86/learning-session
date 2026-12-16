@@ -13,7 +13,7 @@
 <meta name="claude:search" content="A step-by-step study session runner that walks through a 14-step learning flowchart: plan a topic, prime, learn with a 15-minute drift timer, wrap up, and test later. It keeps a confusion log, a distraction sheet, test due dates and a weekly review, saved in the browser. Similar to a guided study planner or focus timer with checklists.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,200;0,300;0,400;0,500;1,200;1,300;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,200;0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#dce5e0,#141b18);--ink:light-dark(#33423c,#e2eae6);--mute:light-dark(#687a72,#97a9a1);
@@ -118,6 +118,45 @@ button.ghost{background:transparent}
 .stepnum.ok{background:var(--palebtn);color:var(--main);border-color:var(--main)}
 nav button{border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent}
 nav button:hover{background:transparent}
+/* ===== Worthy Mindset look ===== */
+:root{--ink:#5C6A61;--main:#5C6A61;--mute:#6f7d74;--palebtn:#D3DED6;--line:rgba(92,106,97,.2);--card:rgba(255,255,255,.82)}
+body{font:300 16px/1.6 "Hanken Grotesk","Helvetica Neue",system-ui,sans-serif;letter-spacing:.02em}
+header{background:transparent!important;border:0!important;position:static;backdrop-filter:none}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:34px}
+nav{gap:6px;padding:0;flex-wrap:wrap;overflow:visible}
+nav button,.tagbtn{min-height:0;padding:6px 10px;border:0!important;border-radius:0;background:rgba(255,255,255,.78)!important;color:var(--main);font-size:10.5px;letter-spacing:.2em;font-weight:500}
+nav button[aria-current=true]{background:var(--palebtn)!important;color:var(--main)}
+.masthead{text-align:center;padding:34px 0 6px}
+.masthead .date{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#fff;font-weight:500;text-shadow:0 0 2px rgba(70,84,75,.5),0 1px 14px rgba(70,84,75,.6)}
+.masthead h1{margin:10px 0 4px;font-size:clamp(26px,4vw,34px);font-weight:400;letter-spacing:.14em;color:#fff;text-shadow:0 0 2px rgba(70,84,75,.55),0 1px 22px rgba(70,84,75,.75)}
+.masthead .sub{color:#fff;font-size:13px;letter-spacing:.08em;text-shadow:0 0 2px rgba(70,84,75,.5),0 1px 12px rgba(70,84,75,.6)}
+main{padding-top:20px}
+main>.wrap>h2:first-child,.row>h2{color:#fff;text-shadow:0 0 2px rgba(70,84,75,.55),0 1px 16px rgba(70,84,75,.7)}
+.card,.timer,.hero,.stats>div{border-radius:4px!important;background:var(--card)!important;box-shadow:none!important;backdrop-filter:blur(6px)}
+.card.feature{background:rgba(255,255,255,.92)!important}
+button{border-radius:0!important;border:1px solid var(--main);background:rgba(255,255,255,.6);color:var(--main)}
+button:hover{background:#fff}
+button.pri,button.acc{background:#fff;border-color:#fff;color:var(--main)}
+button.pri:hover,button.acc:hover{background:var(--palebtn);border-color:var(--palebtn)}
+button[aria-pressed=true],.rate button[aria-pressed=true]{background:var(--palebtn);border-color:var(--main)}
+input[type=text],input[type=date],input[type=number],textarea,select{background:rgba(255,255,255,.92);border:0;padding:10px 12px}
+.chk input{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--main);background:transparent;display:grid;place-items:center;margin-top:0;cursor:pointer}
+.chk input:checked{background:var(--palebtn)}
+.chk input:checked::after{content:"✓";font-size:13px;color:var(--main)}
+.chk{align-items:center}
+.chk.done span{text-decoration:none;opacity:.7}
+.stepnum{border-color:var(--main);width:34px;height:34px}
+.why{border-left-color:var(--main)}
+.rail i{height:6px;border-radius:0;background:rgba(255,255,255,.55)}
+.rail i.on{background:#fff}.rail i.cur{background:var(--palebtn)}
+.stage,.hint{color:var(--main)}
+.timer .t{color:var(--main)}
+.side .timer .bar b{background:var(--main)}
+.stage{color:#fff;text-shadow:0 0 10px rgba(70,84,75,.6)}
+.card .stage,.hero .stage{color:var(--main);text-shadow:none}
+.foot{padding:0 0 44px;text-align:center;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:#fff;text-shadow:0 0 10px rgba(70,84,75,.6);pointer-events:none}
+main{padding-bottom:40px}
+@media(max-width:600px){.wrap{padding:0 28px}.topbar{padding-top:30px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){main{padding-top:24px}.card{padding:18px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -125,17 +164,18 @@ nav button:hover{background:transparent}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1>Learning session</h1><span class="hint">14 steps, one at a time</span><button id="syncBtn" class="small ghost" hidden style="margin-left:auto">Sync off</button></div>
-  <nav id="nav">
+  <div class="topbar"><nav id="nav">
     <button data-v="session">Session</button>
     <button data-v="topics">Topics</button>
     <button data-v="tests">Tests</button>
     <button data-v="confusion">Confusion log</button>
     <button data-v="review">Weekly review</button>
     <button data-v="history">History</button>
-  </nav>
+  </nav><button id="syncBtn" class="tagbtn" hidden>Sync off</button></div>
+  <div class="masthead"><div class="date" id="today"></div><h1>Learning session</h1><div class="sub">One step at a time</div></div>
 </div></header>
 <main><div class="wrap" id="app">Loading…</div></main>
+<footer class="foot">Isolated or integrated?</footer>
 
 <dialog id="drift">
   <h2>Drift check</h2>
@@ -645,6 +685,7 @@ function openModal(title,body,btns,cb){const m=document.getElementById('modal');
 /* side panel uses its own delegation since it lives inside #app too (handled above) */
 render();
 Sync.init();
+document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).replace(',',' ·');
 if(S.drift&&!S.drift.paused&&driftLeft()<=0){driftFired=true;openDrift()}
 }
 </script>
